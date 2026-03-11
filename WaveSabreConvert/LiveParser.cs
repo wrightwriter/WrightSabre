@@ -528,7 +528,12 @@ namespace WaveSabreConvert
                             note.Time = getDoubleAttrib("Time");
                             note.Duration = getDoubleAttrib("Duration");
                             note.Velocity = (int)getDoubleAttrib("Velocity");
-                            note.IsEnabled = getBoolAttrib("IsEnabled");
+                            
+                            var isEnabledAttr = getAttrib("IsEnabled");
+                            note.IsEnabled = 
+                                isEnabledAttr == null ||   // In Ableton 12.3, notes which are enabled, omit the "IsEnabled" attribute. Disabled ones have it as "false".
+                                bool.Parse(isEnabledAttr); // In older versions, "IsEnabled" always exists, and is either true or false. 
+                            
                             keyTrack.Notes.Add(note);
                             break;
 
@@ -763,3 +768,4 @@ namespace WaveSabreConvert
         }
     }
 }
+
